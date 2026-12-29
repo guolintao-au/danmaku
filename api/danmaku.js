@@ -5,26 +5,19 @@ module.exports = async (req, res) => {
     const epRaw = url.searchParams.get('episode') || '';
     const m = epRaw.match(/\d+/);
     const ep = m ? parseInt(m[0], 10) : NaN;
-    if (name.includes('新聊斋') && ep >= 1 && ep <= 31) {
-      const file = String(ep).padStart(2, '0') + '.xml';
+    if (name.includes('新聊斋')) {
       const host = req.headers.host;
-      const sources = [
-        'https://' + host + '/' + file,
-        'https://cdn.jsdelivr.net/gh/guolintao-au/danmaku@main/' + file,
-        'https://raw.githubusercontent.com/guolintao-au/danmaku/main/' + file
-      ];
-      for (const src of sources) {
-        try {
-          const r = await fetch(src);
-          if (r.ok) {
-            const text = await r.text();
-            if (text.includes('<d ')) {
-              res.setHeader('Content-Type', 'text/xml; charset=utf-8');
-              res.status(200).send(text);
-              return;
-            }
-          }
-        } catch (e) {}
+      const mk = (e) => ({ name: '新聊斋 - 第' + e + '集', url: 'https://' + host + '/' + String(e).padStart(2, '0') + '.xml' });
+      let items = [];
+      if (ep >= 24 && ep <= 31) {
+        items = [mk(ep)];
+      } else if (!ep) {
+        items = [24, 25, 26, 27, 28, 29, 30, 31].map(mk);
+      }
+      if (items.length) {
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.status(200).send(JSON.stringify(items));
+        return;
       }
     }
     const qs = url.search ? url.search.slice(1) : '';
