@@ -1,0 +1,27 @@
+module.exports = async (req, res) => {
+  try {
+    const url = new URL(req.url, 'http://localhost');
+    const name = url.searchParams.get('name') || '';
+    const epRaw = url.searchParams.get('episode') || '';
+    const m = epRaw.match(/\d+/);
+    const ep = m ? parseInt(m[0], 10) : NaN;
+    if (name.includes('新聊斋') && ep >= 1 && ep <= 31) {
+      const file = String(ep).padStart(2, '0') + '.xml';
+      const r = await fetch('https://raw.githubusercontent.com/guolintao-au/danmaku/main/' + file);
+      if (r.ok) {
+        const text = await r.text();
+        res.setHeader('Content-Type', 'text/xml; charset=utf-8');
+        res.status(200).send(text);
+        return;
+      }
+    }
+    const qs = url.search ? url.search.slice(1) : '';
+    const target = 'https://danmuapi-six-rho.vercel.app/danmu8866/danmaku' + (qs ? '?' + qs : '');
+    const r2 = await fetch(target);
+    const body = await r2.text();
+    res.setHeader('Content-Type', r2.headers.get('content-type') || 'application/json; charset=utf-8');
+    res.status(r2.status).send(body);
+  } catch (e) {
+    res.status(500).send('error');
+  }
+};
