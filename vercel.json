@@ -1,5 +1,7 @@
 {
   "rewrites": [
-    { "source": "/danmaku", "destination": "/api/danmaku" }
+    { "source": "/", "destination": "/api/danmaku" },
+    { "source": "/danmaku", "destination": "/api/danmaku" },
+    { "source": "/danmaku/", "destination": "/api/danmaku" }
   ]
 }
