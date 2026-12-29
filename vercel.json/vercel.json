@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/danmaku", "destination": "/api/danmaku" }
+  ]
+}
