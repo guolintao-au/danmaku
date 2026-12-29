@@ -7,12 +7,24 @@ module.exports = async (req, res) => {
     const ep = m ? parseInt(m[0], 10) : NaN;
     if (name.includes('新聊斋') && ep >= 1 && ep <= 31) {
       const file = String(ep).padStart(2, '0') + '.xml';
-      const r = await fetch('https://raw.githubusercontent.com/guolintao-au/danmaku/main/' + file);
-      if (r.ok) {
-        const text = await r.text();
-        res.setHeader('Content-Type', 'text/xml; charset=utf-8');
-        res.status(200).send(text);
-        return;
+      const host = req.headers.host;
+      const sources = [
+        'https://' + host + '/' + file,
+        'https://cdn.jsdelivr.net/gh/guolintao-au/danmaku@main/' + file,
+        'https://raw.githubusercontent.com/guolintao-au/danmaku/main/' + file
+      ];
+      for (const src of sources) {
+        try {
+          const r = await fetch(src);
+          if (r.ok) {
+            const text = await r.text();
+            if (text.includes('<d ')) {
+              res.setHeader('Content-Type', 'text/xml; charset=utf-8');
+              res.status(200).send(text);
+              return;
+            }
+          }
+        } catch (e) {}
       }
     }
     const qs = url.search ? url.search.slice(1) : '';
